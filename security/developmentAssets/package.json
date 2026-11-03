@@ -5,7 +5,7 @@
     "author": "Gary Archer",
     "type": "module",
     "engines": {
-        "node": ">=24"
+        "node": ">=26"
     },
     "scripts": {
         "start": "node index.mjs"
