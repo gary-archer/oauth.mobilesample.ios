@@ -180,18 +180,15 @@ class OAuthClientImpl: OAuthClient {
      */
     func getDelegationId() -> String {
 
-        let idToken = self.tokenStorage.getTokens()?.idToken
-        if idToken != nil {
-            let parts = idToken!.split(separator: ".")
-            if parts.count == 3 {
-                let data = Base64Url.decode(input: String(parts[1]))
-                if data != nil {
-                    if let json = try? JSONSerialization.jsonObject(with: data!, options: []) {
-                        if let fields = json as? [String: Any] {
-                            return fields[self.configuration.delegationIdClaimName] as? String ?? ""
-                        }
-                    }
-                }
+        let claims = self.getIdTokenClaims()
+        if claims == nil {
+            return ""
+        }
+
+        let claimNames = ["delegation_id", "sid"]
+        for claimName in claimNames {
+            if let value = claims![claimName] as? String, !value.isEmpty {
+                return value
             }
         }
 
@@ -323,7 +320,7 @@ class OAuthClientImpl: OAuthClient {
      * The response URL begins with https://mobile.authsamples.com and the library does not accept it
      * To resolvet this we must do some string replacement to update the response URL
      */
-    func resumeOperation(responseUrl: URL) {
+    func resumeOperation(responseUrl: URL) throws {
 
         if self.currentOAuthSession != nil {
 
@@ -465,6 +462,29 @@ class OAuthClientImpl: OAuthClient {
 
         // Update storage
         self.tokenStorage.saveTokens(newTokenData: newTokenData)
+    }
+
+    /*
+     * Get the ID token claims
+     */
+    func getIdTokenClaims() -> [String: Any]? {
+
+        let idToken = self.tokenStorage.getTokens()?.idToken
+        if idToken != nil {
+            let parts = idToken!.split(separator: ".")
+            if parts.count == 3 {
+                let data = Base64Url.decode(input: String(parts[1]))
+                if data != nil {
+                    if let json = try? JSONSerialization.jsonObject(with: data!, options: []) {
+                        if let fields = json as? [String: Any] {
+                            return fields
+                        }
+                    }
+                }
+            }
+        }
+
+        return nil
     }
 
     /*

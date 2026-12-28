@@ -14,7 +14,7 @@ class FetchCacheItem {
     func setData(value: Data?) {
         self.data = value
     }
-    
+
     func getData() -> Data? {
         return self.data
     }

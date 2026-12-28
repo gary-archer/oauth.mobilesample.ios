@@ -128,7 +128,11 @@ class ApiClient {
         do {
 
             // Get the data and update the cache item for this request
-            let data = try await self.callApiWithTokenRefresh(method: "GET", url: urlValue, dataToSend: nil, causeError: options.causeError)
+            let data = try await self.callApiWithTokenRefresh(
+                method: "GET",
+                url: urlValue,
+                dataToSend: nil,
+                causeError: options.causeError)
             fetchCache.setItem(key: url, data: data)
 
             // Indicate success and return the data

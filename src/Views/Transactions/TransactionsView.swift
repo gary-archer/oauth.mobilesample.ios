@@ -77,7 +77,7 @@ struct TransactionsView: View {
 
         self.eventBus.sendNavigatedEvent(isAuthenticatedView: true)
         let options = GetOptions(forceReload: false, causeError: false)
-        self.loadData(options:  options)
+        self.loadData(options: options)
     }
 
     /*
@@ -105,7 +105,7 @@ struct TransactionsView: View {
 
             // Indicate successful completion of the batch of API requests
             self.eventBus.sendApiRequestsEvent(completed: true)
-            
+
             // Navigate back to the home view
             self.viewRouter.navigateToPath(
                 newViewType: CompaniesView.Type.self,

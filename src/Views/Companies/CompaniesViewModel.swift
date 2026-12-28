@@ -31,7 +31,7 @@ class CompaniesViewModel: ObservableObject {
 
                 // Make the API call on a background thread
                 let companies = try await self.apiClient.getCompanies(options: options)
-                
+
                 // Update data
                 await MainActor.run {
                     self.companies = companies
