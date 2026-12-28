@@ -23,6 +23,7 @@ class LoginResponseHandler {
     func callback(response: OIDAuthorizationResponse?, error: Error?) {
 
         if error != nil {
+            print(error!)
             storedContinuation?.resume(throwing: error!)
         } else {
             storedContinuation?.resume(returning: response!)
