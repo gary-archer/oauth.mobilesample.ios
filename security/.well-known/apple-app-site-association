@@ -4,8 +4,13 @@
         "details": [
             {
                 "appID": "U3VTCHYEM7.com.authsamples.finalmobileapp",
-                "paths": [ "/finalmobileapp/*" ]
+                "paths": [ "*" ]
             }
+        ]
+    },
+    "webcredentials": {
+        "apps": [
+            "U3VTCHYEM7.com.authsamples.finalmobileapp"
         ]
     }
 }
