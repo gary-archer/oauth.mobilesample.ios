@@ -28,7 +28,7 @@ class CustomUserAgent: NSObject, OIDExternalUserAgent, ASWebAuthenticationPresen
 
         self.externalUserAgentSession = session
 
-        // Create a web session, where successful responses arrive via the Universal Link handler
+        // Create a web session, where successful responses arrive via the onOpenURL deep link handler
         let webSession = ASWebAuthenticationSession(url: requestUrl, callbackURLScheme: nil) { _, error in
             if let error = error {
                 session.failExternalUserAgentFlowWithError(error)
