@@ -5,7 +5,6 @@
 	<key>com.apple.developer.associated-domains</key>
 	<array>
 		<string>applinks:mobile.authsamples.com?mode=developer</string>
-		<string>webcredentials:mobile.authsamples.com?mode=developer</string>
 	</array>
 </dict>
 </plist>

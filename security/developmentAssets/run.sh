@@ -5,7 +5,7 @@
 # This enables associateed domains registration to work on any computer when using ?mode=developer
 # To run the script, ensure that you have the following tools installed:
 # - Node.js
-# - OpenSSL 3
+# - OpenSSL 3+
 # - envsubst (brew install gettext)
 ####################################################################################################
 
@@ -39,7 +39,7 @@ fi
 # - Trust for the Profile at 'Settings / General / About / Certificate Trust Settings'
 # - If required, use the simulator's menu item 'Device / Erase All Content and Settings' to clean up
 #
-xcrun simctl keychain booted add-root-cert ./certs/mobile.authsamples.ca.pem
+xcrun simctl keychain booted add-root-cert ./certs/mobile.authsamples.ca.crt
 if [ $? -ne 0 ]; then
   echo 'Problem encountered deploying SSL certificates to the simulator'
   exit 1

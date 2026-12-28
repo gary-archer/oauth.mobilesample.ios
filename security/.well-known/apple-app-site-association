@@ -7,10 +7,5 @@
                 "paths": [ "/finalmobileapp/*" ]
             }
         ]
-    },
-    "webcredentials": {
-        "apps": [
-            "U3VTCHYEM7.com.authsamples.finalmobileapp"
-        ]
     }
 }

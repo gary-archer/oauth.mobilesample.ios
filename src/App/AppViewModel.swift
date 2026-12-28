@@ -189,18 +189,8 @@ class AppViewModel: ObservableObject {
     func resumeOAuthResponse(url: URL) -> Bool {
 
         if self.oauthClient.isOAuthResponse(responseUrl: url) {
-
-            do {
-
-                try self.oauthClient.resumeOperation(responseUrl: url)
-                return true
-
-            } catch {
-
-                let uiError = ErrorFactory.fromException(error: error)
-                self.error = uiError
-                return false
-            }
+            self.oauthClient.resumeOperation(responseUrl: url)
+            return true
         }
 
         return false

@@ -320,7 +320,7 @@ class OAuthClientImpl: OAuthClient {
      * The response URL begins with https://mobile.authsamples.com and the library does not accept it
      * To resolvet this we must do some string replacement to update the response URL
      */
-    func resumeOperation(responseUrl: URL) throws {
+    func resumeOperation(responseUrl: URL) {
 
         if self.currentOAuthSession != nil {
 

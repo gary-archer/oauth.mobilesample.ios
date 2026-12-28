@@ -41,7 +41,7 @@ protocol OAuthClient {
     func isOAuthResponse(responseUrl: URL) -> Bool
 
     // Resume AppAuth handling when we receive the login or logout response
-    func resumeOperation(responseUrl: URL) throws
+    func resumeOperation(responseUrl: URL)
 
     // Allow the app to clear its login state after certain errors
     func clearLoginState()
