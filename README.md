@@ -12,7 +12,7 @@ The app is a simple UI with some basic navigation between views, to render ficti
 Its data is returned from an OAuth-secured API that uses claims-based authorization.\
 The app uses user attributes from both the OpenID Connect userinfo endpoint and its API. 
 
-![App Views](doc/views.png)
+<img src="images/views.jpg" alt="Mobile Views" style="width: 50%;" />
 
 ## Local Development Quick Start
 
@@ -20,7 +20,7 @@ Open the app in Xcode and run the app on a simulator, to trigger an OpenID Conne
 This triggers a code flow to authenticate the user with the AppAuth pattern.\
 Logins run in the system browser using a `AsWebAuthenticationSession` and the app cannot access the user's credentials:
 
-![App Login](doc/login.png)
+<img src="images/views.jpg" alt="Login Screen" style="width: 50%;" />
 
 You can sign in to the app using my AWS Cognito test account:
 
