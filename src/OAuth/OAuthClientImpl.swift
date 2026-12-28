@@ -1,5 +1,6 @@
 // swiftlint:disable file_length
 import AppAuth
+import AuthenticationServices
 
 /*
  * The class for handling OAuth operations
@@ -9,6 +10,7 @@ class OAuthClientImpl: OAuthClient {
 
     private let configuration: OAuthConfiguration
     private var metadata: OIDServiceConfiguration?
+    private var currentUserAgent: CustomUserAgent?
     private var currentOAuthSession: OIDExternalUserAgentSession?
     private var tokenStorage: TokenStorage
     private var loginResponseHandler: LoginResponseHandler
@@ -19,6 +21,7 @@ class OAuthClientImpl: OAuthClient {
      * Initialise from input
      */
     init (configuration: OAuthConfiguration) {
+
         self.configuration = configuration
         self.tokenStorage = TokenStorage()
         self.loginResponseHandler = LoginResponseHandler()
@@ -140,15 +143,19 @@ class OAuthClientImpl: OAuthClient {
                 responseType: OIDResponseTypeCode,
                 additionalParameters: additionalParameters)
 
+            // Create a custom user agent to handle logins that first return to an external web page
+            self.currentUserAgent = CustomUserAgent(configuration: self.configuration, viewController: viewController)
+
             // Do the redirect
             self.currentOAuthSession = OIDAuthorizationService.present(
                 request,
-                presenting: viewController,
+                externalUserAgent: self.currentUserAgent!,
                 callback: self.loginResponseHandler.callback)
 
         } catch {
 
             // Handle errors
+            self.currentUserAgent = nil
             self.currentOAuthSession = nil
             throw ErrorFactory.fromLoginRequestError(error: error)
         }
@@ -165,6 +172,7 @@ class OAuthClientImpl: OAuthClient {
 
         } catch {
 
+            self.currentUserAgent = nil
             self.currentOAuthSession = nil
 
             if self.isCancelledError(error: error) {
@@ -176,30 +184,11 @@ class OAuthClientImpl: OAuthClient {
     }
 
     /*
-     * Get the delegation ID claim from the ID token
-     */
-    func getDelegationId() -> String {
-
-        let claims = self.getIdTokenClaims()
-        if claims == nil {
-            return ""
-        }
-
-        let claimNames = ["delegation_id", "sid"]
-        for claimName in claimNames {
-            if let value = claims![claimName] as? String, !value.isEmpty {
-                return value
-            }
-        }
-
-        return ""
-    }
-
-    /*
      * The authorization code grant runs on a background thread
      */
     func finishLogin(authResponse: OIDAuthorizationResponse) async throws {
 
+        self.currentUserAgent = nil
         self.currentOAuthSession = nil
         let request = authResponse.tokenExchangeRequest()
 
@@ -262,16 +251,19 @@ class OAuthClientImpl: OAuthClient {
                 idToken: idToken,
                 postLogoutRedirectUri: postLogoutRedirectUri)
 
+            // Create a custom user agent to handle logins that first return to an external web page
+            self.currentUserAgent = CustomUserAgent(configuration: self.configuration, viewController: viewController)
+
             // Do the logout redirect
-            let agent = OIDExternalUserAgentIOS(presenting: viewController)
             self.currentOAuthSession = OIDAuthorizationService.present(
                 request,
-                externalUserAgent: agent!,
+                externalUserAgent: self.currentUserAgent!,
                 callback: self.logoutResponseHandler.callback)
 
         } catch {
 
             // Handle errors
+            self.currentUserAgent = nil
             self.currentOAuthSession = nil
             throw ErrorFactory.fromLogoutRequestError(error: error)
         }
@@ -288,6 +280,7 @@ class OAuthClientImpl: OAuthClient {
 
         } catch {
 
+            self.currentUserAgent = nil
             self.currentOAuthSession = nil
 
             // If the user cancels the logout we throw a special error
@@ -305,47 +298,37 @@ class OAuthClientImpl: OAuthClient {
     }
 
     /*
-     * Return true if the URL matches an OAuth response reactivation URL from the interstitial page
+     * Return true if the URL matches an OAuth response reactivation URL from the intermediate web page
      */
     func isOAuthResponse(responseUrl: URL) -> Bool {
-
-        return
-            responseUrl.absoluteString.lowercased().starts(with: self.getLoginReactivateUri().lowercased()) ||
-            responseUrl.absoluteString.lowercased().starts(with: self.getPostLogoutReactivateUri().lowercased())
+        return self.currentUserAgent == nil ? false : true
     }
 
     /*
-     * We need to work around this AppAuth iOS bug: https://github.com/openid/AppAuth-iOS/issues/356
-     * The request used a redirect URI beginning with https://www.authsamples.com
-     * The response URL begins with https://mobile.authsamples.com and the library does not accept it
-     * To resolvet this we must do some string replacement to update the response URL
+     * Resume an OAuth login when the operating system notifies the app
      */
     func resumeOperation(responseUrl: URL) throws {
+        try self.currentUserAgent?.resumeOperation(responseUrl: responseUrl)
+    }
 
-        if self.currentOAuthSession != nil {
+    /*
+     * Get the delegation ID claim from the ID token
+     */
+    func getDelegationId() -> String {
 
-            var resumeUrl: String?
-            let queryString = responseUrl.query ?? ""
+        let claims = self.getIdTokenClaims()
+        if claims == nil {
+            return ""
+        }
 
-            // If we are invoked on the login activation URL then resume on the login redirect URI
-            let loginActivationUri = self.getLoginReactivateUri().lowercased()
-            if responseUrl.absoluteString.lowercased().starts(with: loginActivationUri) {
-                resumeUrl = "\(self.configuration.redirectUri)?\(queryString)"
-            }
-
-            // If we are invoked on the logout activation URL then resume on the logout redirect URI
-            let logoutActivationUri = self.getPostLogoutReactivateUri().lowercased()
-            if responseUrl.absoluteString.lowercased().starts(with: logoutActivationUri) {
-                resumeUrl = "\(self.configuration.postLogoutRedirectUri)?\(queryString)"
-            }
-
-            // Resume OAuth processing with the URL
-            if resumeUrl != nil {
-                try self.currentOAuthSession!.resumeExternalUserAgentFlow(URL(string: resumeUrl!)!)
-            } else {
-                try self.currentOAuthSession!.resumeExternalUserAgentFlow(responseUrl)
+        let claimNames = ["delegation_id", "sid"]
+        for claimName in claimNames {
+            if let value = claims![claimName] as? String, !value.isEmpty {
+                return value
             }
         }
+
+        return ""
     }
 
     /*
@@ -488,17 +471,14 @@ class OAuthClientImpl: OAuthClient {
     }
 
     /*
-     * Return true if this is a user cancellation error that can be ignored and not the value from the below issue
-     * https://github.com/openid/AppAuth-iOS/issues/498
+     * Return true if this is a user cancellation error that can be ignored
      */
     private func isCancelledError(error: Error) -> Bool {
 
-        let authError = error as NSError
         return self.matchesAppAuthError(
             error: error,
-            domain: OIDGeneralErrorDomain,
-            code: OIDErrorCode.userCanceledAuthorizationFlow.rawValue) &&
-            !authError.userInfo.description.localizedStandardContains("active state")
+            domain: ASWebAuthenticationSessionErrorDomain,
+            code: ASWebAuthenticationSessionError.canceledLogin.rawValue)
     }
 
     /*
@@ -520,20 +500,6 @@ class OAuthClientImpl: OAuthClient {
     private func matchesAppAuthError(error: Error, domain: String, code: Int) -> Bool {
         let authError = error as NSError
         return authError.domain == domain && authError.code == code
-    }
-
-    /*
-     * Return the deep linking app location that the interstitial page invokes after login
-     */
-    private func getLoginReactivateUri() -> String {
-        return "\(self.configuration.deepLinkBaseUrl)/finalmobileapp/oauth/callback"
-    }
-
-    /*
-     * Return the deep linking app location that the interstitial page invokes after logout
-     */
-    private func getPostLogoutReactivateUri() -> String {
-        return "\(self.configuration.deepLinkBaseUrl)/finalmobileapp/oauth/logoutcallback"
     }
 
     /*

@@ -9,10 +9,10 @@ struct OAuthConfiguration: Decodable {
     // The identifier for our mobile app
     let clientId: String
 
-    // The interstitial page that receives the login response
+    // The intermediate web page that receives the login response
     let redirectUri: String
 
-    // The interstitial page that receives the logout response
+    // The intermediate web page that receives the logout response
     let postLogoutRedirectUri: String
 
     // OAuth scopes being requested, for use when calling APIs after login
