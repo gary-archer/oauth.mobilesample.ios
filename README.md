@@ -20,7 +20,7 @@ Open the app in Xcode and run the app on a simulator, to trigger an OpenID Conne
 This triggers a code flow to authenticate the user with the AppAuth pattern.\
 Logins run in the system browser using a `AsWebAuthenticationSession` and the app cannot access the user's credentials:
 
-<img src="images/views.jpg" alt="Login Screen" style="width: 50%;" />
+<img src="images/login.jpg" alt="Login Screen" style="width: 50%;" />
 
 You can sign in to the app using my AWS Cognito test account:
 
