@@ -15,6 +15,9 @@ struct OAuthConfiguration: Decodable {
     // The intermediate web page that receives the logout response
     let postLogoutRedirectUri: String
 
+    // Some authorization servers require a resource parameter to get the correct access token audience
+    let resource: String
+
     // OAuth scopes being requested, for use when calling APIs after login
     let scope: String
 

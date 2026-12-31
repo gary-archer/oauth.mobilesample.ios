@@ -129,8 +129,10 @@ class OAuthClientImpl: OAuthClient {
                 throw ErrorFactory.fromMessage(message: message)
             }
 
-            // Set additional parameters such as acr_values if applicable
-            let additionalParameters = [String: String]()
+            // Some authorization servers require the resource parameter to get a correct access token audience
+            let additionalParameters = self.configuration.resource.isEmpty
+                ? [String: String]()
+                : ["resource": self.configuration.resource]
 
             // Build the authorization request
             let scopesArray = self.configuration.scope.components(separatedBy: " ")
@@ -190,9 +192,17 @@ class OAuthClientImpl: OAuthClient {
 
         self.currentUserAgent = nil
         self.currentOAuthSession = nil
-        let request = authResponse.tokenExchangeRequest()
 
         return try await withCheckedThrowingContinuation { continuation in
+
+            // Supply the resource parameter if required
+            let additionalParameters = self.configuration.resource.isEmpty
+                ? [String: String]()
+                : ["resource": self.configuration.resource]
+
+            let request = authResponse.tokenExchangeRequest(
+                withAdditionalParameters: additionalParameters
+            )
 
             // Make the authorization code grant request
             OIDAuthorizationService.perform(
