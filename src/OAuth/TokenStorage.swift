@@ -57,7 +57,7 @@ class TokenStorage {
     func expireAccessToken() {
 
         if self.tokenData != nil {
-            self.tokenData!.accessToken = "\(self.tokenData!.accessToken!)x"
+            self.tokenData!.accessToken = "x\(self.tokenData!.accessToken!)"
             self.saveTokenData()
         }
     }
@@ -68,8 +68,8 @@ class TokenStorage {
     func expireRefreshToken() {
 
         if self.tokenData != nil {
-            self.tokenData!.accessToken = "\(self.tokenData!.accessToken!)x"
-            self.tokenData!.refreshToken = "\(self.tokenData!.refreshToken!)x"
+            self.tokenData!.accessToken = "x\(self.tokenData!.accessToken!)"
+            self.tokenData!.refreshToken = "x\(self.tokenData!.refreshToken!)"
             self.saveTokenData()
         }
     }
