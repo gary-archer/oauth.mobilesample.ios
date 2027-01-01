@@ -4,21 +4,31 @@
 
 ## Overview
 
-A demo mobile app using OAuth and OpenID Connect, which aims for the best usability and reliability.
+A demo iOS app, secured with OAuth and OpenID Connect:
+
+- The app uses the AppAuth pattern to implement a code flow with PKCE.
+- The app receives the login response in the most secure way, using a claimed HTTPS scheme handler.
 
 ## Views
 
-The app is a simple UI with some basic navigation between views, to render fictional investment resources.\
-Its data is returned from an OAuth-secured API that uses claims-based authorization.\
-The app uses user attributes from both the OpenID Connect userinfo endpoint and its API. 
+The app provides basic navigation between views, to render fictional investment resources.  
+Its data is returned from an internet investments API that uses OAuth claims-based authorization.  
+The app uses user attributes from both the OpenID Connect userinfo endpoint and its API.  
 
 <img src="images/views.jpg" alt="Mobile Views" style="width: 50%;" />
 
 ## Local Development Quick Start
 
-Open the app in Xcode and run the app on a simulator, to trigger an OpenID Connect login flow.\
-This triggers a code flow to authenticate the user with the AppAuth pattern.\
-Logins run in the system browser using a `AsWebAuthenticationSession` and the app cannot access the user's credentials:
+### Prerequisites
+
+Your local computer must have the following tools:
+
+- Xcode
+
+### Run the Code
+
+Open the app in Xcode and run the app on a simulator.  
+Run a login in an `AsWebAuthenticationSession`, so that the app cannot access the user's credentials:  
 
 <img src="images/login.jpg" alt="Login Screen" style="width: 50%;" />
 
@@ -29,24 +39,19 @@ You can sign in to the app using my AWS Cognito test account:
 - Password: GuestPassword1
 ```
 
-The app receives the login response using a claimed HTTPS scheme redirect URI, in the most secure way.\
-iOS Universal Links enables the claimed HTTPS scheme redirect URI and requires a cloud hosted deep linking assets file.\
-External web pages ensure a user gesture after login and logout, so that responses return to the app reliably.\
-After login you can test all lifecycle operations, including token refresh, expiry events and logout.
-
-## Further Information
-
-* See the [API Journey - Client Side](https://github.com/gary-archer/oauth.blog/tree/master/public/posts/api-journey-client-side.mdx) for further information on the app's behaviour.
-* See blog posts for further details specific to the iOS app, starting in the [Code Sample Overview](https://github.com/gary-archer/oauth.blog/tree/master/public/posts/ios-code-sample-overview.mdx).
-
 ## Programming Languages
 
 * The app's code uses Swift and its views use SwiftUI.
 
-## Infrastructure
+## Cloud Infrastructure
 
-* [AppAuth-iOS](https://github.com/openid/AppAuth-iOS) implements the code flow with PKCE.
-* The iOS app can integrate with Kubernetes or Serverless APIs.
-* AWS Cognito is the default authorization server for the app and APIs.
-* The iOS Keychain stores tokens on the device and isolates this data from other apps.
-* AWS S3 and Cloudfront serve mobile deep linking asset files and external web pages that receive login responses.
+AWS S3 and Cloudfront provide HTTPS internet URLs for the following app resources:
+
+- A deep linking asset file to enable login responses to use claimed HTTPS schemes.  
+- An external web page for the login redirect URI, for reliable response handling and password autofill.
+- An external web page for the post logout redirect URI, for reliable response handling.
+
+## Further Information
+
+- The [iOS App](https://github.com/gary-archer/oauth.blog/tree/master/public/posts/ios-code-sample-overview.mdx) posts explain the setup and OAuth integration.  
+- The [API Journey - Client Side](https://github.com/gary-archer/oauth.blog/tree/master/public/posts/api-journey-client-side.mdx) post provides details on reliability behaviors.  
