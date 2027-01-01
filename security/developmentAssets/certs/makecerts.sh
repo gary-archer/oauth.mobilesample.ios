@@ -25,7 +25,7 @@ DOMAIN='mobile.authsamples'
 #
 # Create the root private key
 #
-openssl ecparam -name prime256v1 -genkey -noout -out $DOMAIN.ca.key
+openssl ecparam -name secp384r1 -genkey -noout -out $DOMAIN.ca.key
 if [ $? -ne 0 ]; then
   echo 'Problem encountered creating the Root CA key'
   exit 1
@@ -50,7 +50,7 @@ fi
 #
 # Create the SSL key
 #
-openssl ecparam -name prime256v1 -genkey -noout -out $DOMAIN.ssl.key
+openssl ecparam -name secp384r1 -genkey -noout -out $DOMAIN.ssl.key
 if [ $? -ne 0 ]; then
   echo 'Problem encountered creating the SSL key'
   exit 1
@@ -74,7 +74,7 @@ openssl x509 -req \
     -CA "$DOMAIN.ca.crt" \
     -CAkey "$DOMAIN.ca.key" \
     -out "$DOMAIN.ssl.crt" \
-    -sha256 \
+    -sha384 \
     -days 365 \
     -extfile extensions.cnf \
     -extensions server_ext
